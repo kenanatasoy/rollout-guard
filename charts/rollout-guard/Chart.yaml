@@ -1,0 +1,7 @@
+apiVersion: v2
+name: rollout-guard
+description: Kubernetes controller that rolls a Deployment back when a Prometheus health query breaches its threshold after a rollout.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/kenanatasoy/rollout-guard

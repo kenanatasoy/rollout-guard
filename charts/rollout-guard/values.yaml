@@ -1,0 +1,18 @@
+image:
+  repository: ghcr.io/kenanatasoy/rollout-guard
+  tag: ""            # defaults to the chart appVersion
+  pullPolicy: IfNotPresent
+
+replicaCount: 1      # >1 turns on leader election
+
+logLevel: info       # zap level: debug, info, error
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+nodeSelector: {}
+tolerations: []
