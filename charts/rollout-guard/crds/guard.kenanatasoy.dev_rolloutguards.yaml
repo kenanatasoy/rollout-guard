@@ -1,0 +1,91 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: rolloutguards.guard.kenanatasoy.dev
+spec:
+  group: guard.kenanatasoy.dev
+  names:
+    kind: RolloutGuard
+    listKind: RolloutGuardList
+    plural: rolloutguards
+    singular: rolloutguard
+    shortNames: [rg]
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Deployment
+          type: string
+          jsonPath: .spec.deploymentName
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+        - name: Revision
+          type: integer
+          jsonPath: .status.observedRevision
+        - name: Healthy
+          type: integer
+          jsonPath: .status.lastHealthyRevision
+        - name: Value
+          type: string
+          jsonPath: .status.lastValue
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            apiVersion: {type: string}
+            kind: {type: string}
+            metadata: {type: object}
+            spec:
+              type: object
+              required: [deploymentName, prometheus, threshold]
+              properties:
+                deploymentName:
+                  type: string
+                  minLength: 1
+                prometheus:
+                  type: object
+                  required: [url, query]
+                  properties:
+                    url:
+                      type: string
+                      pattern: '^https?://'
+                    query:
+                      type: string
+                      minLength: 1
+                    timeoutSeconds:
+                      type: integer
+                      minimum: 1
+                threshold:
+                  type: string
+                  pattern: '^[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?$'
+                intervalSeconds:
+                  type: integer
+                  minimum: 5
+                failureThreshold:
+                  type: integer
+                  minimum: 1
+                observationWindowSeconds:
+                  type: integer
+                  minimum: 30
+                dryRun:
+                  type: boolean
+            status:
+              type: object
+              properties:
+                phase: {type: string}
+                observedRevision: {type: integer, format: int64}
+                lastHealthyRevision: {type: integer, format: int64}
+                observationStarted: {type: string, format: date-time}
+                consecutiveFailures: {type: integer}
+                lastValue: {type: string}
+                lastRollbackTime: {type: string, format: date-time}
+                rollbackTemplateHash: {type: string}
+                message: {type: string}
