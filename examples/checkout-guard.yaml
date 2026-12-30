@@ -1,0 +1,20 @@
+# Protect the "checkout" Deployment: after every rollout, watch its 5xx ratio
+# for 10 minutes. Three checks in a row above 5% roll it back.
+apiVersion: guard.kenanatasoy.dev/v1alpha1
+kind: RolloutGuard
+metadata:
+  name: checkout-guard
+  namespace: shop
+spec:
+  deploymentName: checkout
+  prometheus:
+    url: http://prometheus-operated.monitoring:9090
+    query: |
+      sum(rate(http_server_requests_seconds_count{app="checkout",status=~"5.."}[1m]))
+        /
+      sum(rate(http_server_requests_seconds_count{app="checkout"}[1m]))
+  threshold: "0.05"
+  intervalSeconds: 30
+  failureThreshold: 3
+  observationWindowSeconds: 600
+  dryRun: false
