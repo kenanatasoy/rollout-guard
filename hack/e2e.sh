@@ -73,7 +73,7 @@ metadata:
 spec:
   deploymentName: demo
   prometheus:
-    url: http://fake-prometheus:9090
+    url: http://fake-prometheus.demo.svc:9090  # the controller runs in another namespace
     query: error_ratio
   threshold: "0.05"
   intervalSeconds: 5
